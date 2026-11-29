@@ -29,7 +29,7 @@ const TEXT = {
     adminOnly:"Saved curve details are available to administrators.", retry:"Retry", conflict:"Configuration changed elsewhere. Reload the saved configuration before editing again.",
     failed:"The request failed. Check the connection and try again.", temperature:"Room setpoint", auto:"Follow system", mode:"Zone mode", current:"Room temperature", savedOnly:"Saved base curve",
     coolingHelp:"Cooling uses a constant target. Availability depends on circuit configuration.", fallbackHelp:"Used for constant heating and when outdoor data is invalid during weather compensation.",
-    inactiveHelp:"The curve and learning settings are preserved while constant heating is selected.", requiredOutdoor:"Weather compensation requires an outdoor sensor.",
+    inactiveHelp:"The curve and learning settings are preserved while constant heating is selected.", requiredOutdoor:"Weather compensation requires an outdoor sensor.", optionalOutdoor:"Optional with constant heating: the reading is shown in diagnostics and is used as soon as weather compensation is selected.",
     zonesTab:"Zone settings", zoneEditor:"Zone settings", zoneHelp:"Edit one zone at a time. Changes stay here until you review and apply them.", zone:"Zone",
     savedConfig:"Saved configuration", savedConfigHelp:"Every stored setting of this instance, read-only. Empty optional settings are omitted.", globalSettings:"Instance and circuit", setting:"Setting", value:"Value", moreInfo:"About this setting",
     name:"Name", support_mode:"Supported modes", HEAT:"Heating only", COOL:"Cooling only", BOTH:"Heating and cooling", temperature_filter_enabled:"Smooth room temperature",
@@ -68,7 +68,7 @@ const TEXT = {
     adminOnly:"Detaliile curbei salvate sunt disponibile administratorilor.", retry:"Reîncearcă", conflict:"Configurația s-a modificat în altă sesiune. Reîncarcă valorile salvate înainte de a edita din nou.",
     failed:"Cererea a eșuat. Verifică conexiunea și reîncearcă.", temperature:"Temperatură dorită", auto:"Urmează sistemul", mode:"Mod zonă", current:"Temperatură cameră", savedOnly:"Curba de bază salvată",
     coolingHelp:"Răcirea folosește o țintă constantă. Disponibilitatea depinde de configurația circuitului.", fallbackHelp:"Folosită pentru încălzirea constantă și când datele exterioare sunt invalide în modul curbă climatică.",
-    inactiveHelp:"Curba și setările de învățare se păstrează când este selectată încălzirea constantă.", requiredOutdoor:"Curba climatică necesită un senzor exterior.",
+    inactiveHelp:"Curba și setările de învățare se păstrează când este selectată încălzirea constantă.", requiredOutdoor:"Curba climatică necesită un senzor exterior.", optionalOutdoor:"Opțional la încălzirea constantă: valoarea apare în diagnostic și este folosită imediat ce se selectează curba climatică.",
     zonesTab:"Setări zone", zoneEditor:"Setări zone", zoneHelp:"Editezi câte o zonă. Modificările rămân aici până le verifici și le aplici.", zone:"Zonă",
     savedConfig:"Configurația salvată", savedConfigHelp:"Toate setările salvate ale instanței, doar pentru consultare. Setările opționale goale nu sunt afișate.", globalSettings:"Instanță și circuit", setting:"Setare", value:"Valoare", moreInfo:"Despre această setare",
     name:"Nume", support_mode:"Moduri permise", HEAT:"Doar încălzire", COOL:"Doar răcire", BOTH:"Încălzire și răcire", temperature_filter_enabled:"Netezește temperatura camerei",
@@ -177,8 +177,8 @@ const FIELD_INFO = {
     en:["Cooling supply strategy", "Cooling supports only a constant target."],
     ro:["Strategie tur răcire", "Răcirea acceptă doar țintă constantă."]},
   outdoor_sensor: {
-    en:["Outdoor sensor", "Outdoor temperature used by weather compensation. If it becomes invalid, the constant heating target is used."],
-    ro:["Senzor exterior", "Temperatura exterioară folosită de curba climatică. Dacă devine invalidă, se folosește ținta constantă de încălzire."]},
+    en:["Outdoor sensor", "Outdoor temperature used by weather compensation. If it becomes invalid, the constant heating target is used. With constant heating it is optional and only shown in diagnostics."],
+    ro:["Senzor exterior", "Temperatura exterioară folosită de curba climatică. Dacă devine invalidă, se folosește ținta constantă de încălzire. La încălzirea constantă este opțională și apare doar în diagnostic."]},
   supply_sensor: {
     en:["Supply sensor", "Optional measured supply water temperature. Enables supply deviation monitoring and supply verification in diagnostics."],
     ro:["Senzor tur", "Opțional, temperatura măsurată a apei pe tur. Permite monitorizarea abaterii turului și verificarea turului în diagnostic."]},
@@ -459,7 +459,7 @@ class VirtualClimatePanel extends HTMLElement {
       ${this._number("heating_supply_target", 10, 60)}<p class="hint">${this.t("fallbackHelp")}</p>
       <div class="fields">${this._number("heating_min", 0, 90)}${this._number("heating_max", 0, 90)}</div></section>
       <section class="card"><h2>${this.t("connections")}</h2>${this._entityInput("target_supply_temperature_entity", ["number", "input_number"])}
-      ${weather ? this._entityInput("outdoor_sensor", ["sensor"]) + `<p class="hint">${this.t("requiredOutdoor")}</p>` : ""}
+      ${this._entityInput("outdoor_sensor", ["sensor"])}<p class="hint">${this.t(weather ? "requiredOutdoor" : "optionalOutdoor")}</p>
       <div class="fields">${this._entityInput("supply_sensor", ["sensor"])}${this._entityInput("return_sensor", ["sensor"])}</div></section>
       ${weather ? `<section class="card"><h2>${this.t("curve")}</h2><p>${this.t("curveHelp")}</p><div class="fields">${this._number("outdoor_min", -80, 59)}${this._number("outdoor_max", -79, 60)}</div>
       <label>${this.t("pointCount")}<input id="point-count" type="number" min="2" max="50" step="1" required value="${this._draft.supply_points.length}"></label>

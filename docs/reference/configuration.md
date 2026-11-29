@@ -100,7 +100,7 @@ curve and tuning objects, but the exported policy uses these flat keys.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `heating_strategy` / `cooling_strategy` | `constant` / `constant` | Heating also accepts `weather_compensated` |
-| `outdoor_sensor`, `supply_sensor`, `return_sensor` | `null` | Sensor entities; outdoor required for weather compensation |
+| `outdoor_sensor`, `supply_sensor`, `return_sensor` | `null` | Sensor entities; outdoor required for weather compensation, optional and diagnostic-only with constant heating |
 | `outdoor_min` / `outdoor_max` | −15 / 15 | Outdoor interval |
 | `supply_points` | `[40, 36, 32, 28, 24]` | 2–50 evenly spaced points; nonincreasing with warmer outdoor temperature |
 | `heating_min` / `heating_max` | 20 / 45 | Heating supply limits |

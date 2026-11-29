@@ -31,6 +31,9 @@ corresponds to that release; the guides on `main` describe the current source.
 - A humidity fault now holds until humidity is more than 5 points below
   `rh_fault`; previously the zone resumed cooling as soon as humidity dipped
   below the threshold, which could cycle it repeatedly.
+- The panel's supply settings show the outdoor sensor field with constant
+  heating too, so it can be set before switching to weather compensation; the
+  reading appears in diagnostics either way.
 
 - Exposed circuit profile, capabilities, reported state, external entity
   availability, and request timing basis as Plant state sensor attributes.

@@ -36,6 +36,12 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(preview["learning_reset"], "none")
         self.assertEqual(preview["changes"], [{"key": "heating_supply_target", "before": 33, "after": 35.0}])
 
+    def test_outdoor_sensor_can_be_saved_with_constant_heating(self):
+        options, preview = self.ns["prepare_change"](self.entry, {"outdoor_sensor": "sensor.outdoor"})
+        self.assertEqual(options["supply_control"]["heating_strategy"], "constant")
+        self.assertEqual(options["supply_control"]["outdoor_sensor"], "sensor.outdoor")
+        self.assertEqual(preview["learning_reset"], "none")
+
     def test_curve_geometry_and_individual_point_resets(self):
         _, preview = self.ns["prepare_change"](self.entry, {"supply_points": [41, 36, 32, 28, 24]})
         self.assertEqual(preview["reset_points"], [1])
