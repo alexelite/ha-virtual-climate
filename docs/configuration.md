@@ -11,11 +11,16 @@ across configuration entries; use the instance selector to switch circuits.
 Entry-specific URLs can be bookmarked.
 
 **Operation** provides basic room setpoint and AUTO/OFF controls and reported
-circuit values. **Diagnostics** shows supply-target contributions separately;
-administrators can also consult the saved base curve and the complete **Saved
-configuration** without opening an editor: instance and circuit settings, the
-effective supply settings, and each zone, as stored. Empty optional settings are
-omitted.
+circuit values. **Diagnostics** first lists **Calculated values**, which the
+integration reports now: supply-target contributions, learning status, circuit
+sequence and coordinator phase, then one card per zone with its control
+temperature and source, scheduling status and block reasons, requested and
+scheduled on time, commanded and reported valve state, protections, and thermal
+control. The zone cards read the zone thermostat attributes described in the
+[Diagnostics reference](reference/diagnostics.md). **Configured values** follow: the saved base
+curve and, for administrators, the complete **Saved configuration** without
+opening an editor: instance and circuit settings, the effective supply settings,
+and each zone, as stored. Empty optional settings are omitted.
 These pages do not edit integration configuration. Reported output activation
 does not confirm physical operation; see [Operation](operation.md#protection-and-reported-state).
 
@@ -28,7 +33,7 @@ The editor preserves hidden values and advanced supply tuning.
 Administrators can open **Zone settings** to edit one zone at a time: name,
 supported modes, temperature smoothing, room sensor, actuator switch, humidity
 sensor, floor sensor, window contact, valve timings, minimum on/off times and
-floor limits (10–40 °C). Zone ID, thermal profile, thermal parameters and keys
+floor limits (10–40 °C). The **i** button beside a field explains it. Zone ID, thermal profile, thermal parameters and keys
 not shown are preserved and remain editable only in the options flow. Other zones
 are unaffected.
 
