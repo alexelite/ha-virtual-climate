@@ -28,12 +28,19 @@ corresponds to that release; the guides on `main` describe the current source.
 
 ### Fixed
 
+- The panel's Diagnostics page lists calculated values before configured
+  values, adds a live card per zone (temperature source, scheduling, block
+  reasons, valve feedback, protections, thermal control), and **Zone settings** fields, including temperature smoothing, have an
+  **i** button explaining each setting.
 - A humidity fault now holds until humidity is more than 5 points below
   `rh_fault`; previously the zone resumed cooling as soon as humidity dipped
   below the threshold, which could cycle it repeatedly.
 - The panel's supply settings show the outdoor sensor field with constant
   heating too, so it can be set before switching to weather compensation; the
   reading appears in diagnostics either way.
+- Actual supply, return, and outdoor temperatures in diagnostics and the panel
+  are rounded to two decimals instead of repeating the source sensor's full
+  precision.
 
 - Exposed circuit profile, capabilities, reported state, external entity
   availability, and request timing basis as Plant state sensor attributes.

@@ -46,6 +46,11 @@ def finite(value):
     return result if math.isfinite(result) else None
 
 
+
+def _round(value, digits=2):
+    """Round a measured value for display; missing values stay None."""
+    return round(value, digits) if value is not None else None
+
 LEGACY_SUPPLY_LIMITS = {"heating_min": 0.0, "heating_max": 90.0,
                         "cooling_min": 0.0, "cooling_max": 90.0}
 
@@ -505,8 +510,8 @@ class SupplyController:
             "supply_curve_target": round(base, 2),
             "supply_learned_correction": round(validated_target - base, 2),
             "supply_probe_adjustment": round(learned_target - validated_target, 2),
-            "supply_boost": round(self.boost, 2), "supply_outdoor": outdoor,
-            "supply_actual": supply, "supply_return": return_temperature,
+            "supply_boost": round(self.boost, 2), "supply_outdoor": _round(outdoor),
+            "supply_actual": _round(supply), "supply_return": _round(return_temperature),
             "supply_delta_t": round(supply - return_temperature, 2) if supply is not None and return_temperature is not None else None,
             "supply_limiting_zone": (limiting_zone or limiting) if weather and (
                 boost_active or self.probe is not None or c["learning_mode"] == "learn") else None,

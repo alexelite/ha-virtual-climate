@@ -6,7 +6,7 @@ const TEXT = {
     intro:"Your zones and shared circuit", opHelp:"Everyday controls and reported state.", circuit:"Shared circuit", zones:"Zones",
     state:"Reported state", target:"Supply target", actual:"Actual supply", outdoor:"Outdoor", strategy:"Supply strategy",
     diagnosticTitle:"Understand circuit behavior", diagnosticHelp:"Read reported values and saved configuration without entering an editor.",
-    contributions:"Supply target contributions", applied:"Saved base curve", appliedHelp:"Read-only configuration. Learned corrections, trials and boost are separate live values below.",
+    contributions:"Supply target contributions", applied:"Saved base curve", appliedHelp:"Read-only configuration. Learned corrections, trials and boost are the calculated values above.",
     unavailable:"Unavailable", noEntries:"No Virtual Climate instances are available.", reload:"Reload saved configuration", supply:"Supply temperature control",
     settingsHelp:"Changes stay in this editor until you review and apply them.", heating:"Heating", cooling:"Cooling", connections:"Measurements and target output",
     constant:"Constant temperature", weather_compensated:"Weather compensation", direct:"Direct circuit", external:"External circuit",
@@ -31,7 +31,7 @@ const TEXT = {
     coolingHelp:"Cooling uses a constant target. Availability depends on circuit configuration.", fallbackHelp:"Used for constant heating and when outdoor data is invalid during weather compensation.",
     inactiveHelp:"The curve and learning settings are preserved while constant heating is selected.", requiredOutdoor:"Weather compensation requires an outdoor sensor.", optionalOutdoor:"Optional with constant heating: the reading is shown in diagnostics and is used as soon as weather compensation is selected.",
     zonesTab:"Zone settings", zoneEditor:"Zone settings", zoneHelp:"Edit one zone at a time. Changes stay here until you review and apply them.", zone:"Zone",
-    savedConfig:"Saved configuration", savedConfigHelp:"Every stored setting of this instance, read-only. Empty optional settings are omitted.", globalSettings:"Instance and circuit", setting:"Setting", value:"Value", moreInfo:"About this setting",
+    liveValues:"Calculated values", yes:"Yes", no:"No", liveValuesHelp:"What the integration is computing and reporting now.", configuredValues:"Configured values", configuredValuesHelp:"Values saved in the configuration; they change only when you edit them.", savedConfig:"Saved configuration", savedConfigHelp:"Every stored setting of this instance, read-only. Empty optional settings are omitted.", globalSettings:"Instance and circuit", setting:"Setting", value:"Value", moreInfo:"About this setting",
     name:"Name", support_mode:"Supported modes", HEAT:"Heating only", COOL:"Cooling only", BOTH:"Heating and cooling", temperature_filter_enabled:"Smooth room temperature",
     sensor_air:"Room temperature sensor", switch_actuator:"Valve / actuator switch", sensor_rh:"Humidity sensor", sensor_floor:"Floor temperature sensor", window_switch:"Window contact",
     open_s:"Valve opening time (s)", close_s:"Valve closing time (s)", zone_min_on_s:"Minimum on time (s)", zone_min_off_s:"Minimum off time (s)",
@@ -45,7 +45,7 @@ const TEXT = {
     intro:"Zonele și circuitul comun", opHelp:"Comenzi uzuale și starea raportată.", circuit:"Circuit comun", zones:"Zone",
     state:"Stare raportată", target:"Țintă tur", actual:"Tur măsurat", outdoor:"Exterior", strategy:"Strategie tur",
     diagnosticTitle:"Înțelege comportamentul circuitului", diagnosticHelp:"Consultă valorile raportate și configurația salvată fără a intra în editor.",
-    contributions:"Contribuțiile la ținta de tur", applied:"Curba de bază salvată", appliedHelp:"Configurație doar pentru consultare. Corecțiile învățate, probele și boostul sunt valori live separate, afișate mai jos.",
+    contributions:"Contribuțiile la ținta de tur", applied:"Curba de bază salvată", appliedHelp:"Configurație doar pentru consultare. Corecțiile învățate, probele și boostul sunt valorile calculate de mai sus.",
     unavailable:"Indisponibil", noEntries:"Nu sunt disponibile instanțe Virtual Climate.", reload:"Reîncarcă configurația salvată", supply:"Controlul temperaturii de tur",
     settingsHelp:"Modificările rămân în editor până le verifici și le aplici.", heating:"Încălzire", cooling:"Răcire", connections:"Măsurători și ieșire țintă",
     constant:"Temperatură constantă", weather_compensated:"Curbă climatică", direct:"Circuit direct", external:"Circuit extern",
@@ -70,7 +70,7 @@ const TEXT = {
     coolingHelp:"Răcirea folosește o țintă constantă. Disponibilitatea depinde de configurația circuitului.", fallbackHelp:"Folosită pentru încălzirea constantă și când datele exterioare sunt invalide în modul curbă climatică.",
     inactiveHelp:"Curba și setările de învățare se păstrează când este selectată încălzirea constantă.", requiredOutdoor:"Curba climatică necesită un senzor exterior.", optionalOutdoor:"Opțional la încălzirea constantă: valoarea apare în diagnostic și este folosită imediat ce se selectează curba climatică.",
     zonesTab:"Setări zone", zoneEditor:"Setări zone", zoneHelp:"Editezi câte o zonă. Modificările rămân aici până le verifici și le aplici.", zone:"Zonă",
-    savedConfig:"Configurația salvată", savedConfigHelp:"Toate setările salvate ale instanței, doar pentru consultare. Setările opționale goale nu sunt afișate.", globalSettings:"Instanță și circuit", setting:"Setare", value:"Valoare", moreInfo:"Despre această setare",
+    liveValues:"Valori calculate", yes:"Da", no:"Nu", liveValuesHelp:"Ce calculează și raportează integrarea acum.", configuredValues:"Valori setate", configuredValuesHelp:"Valori salvate în configurație; se schimbă doar când le editezi.", savedConfig:"Configurația salvată", savedConfigHelp:"Toate setările salvate ale instanței, doar pentru consultare. Setările opționale goale nu sunt afișate.", globalSettings:"Instanță și circuit", setting:"Setare", value:"Valoare", moreInfo:"Despre această setare",
     name:"Nume", support_mode:"Moduri permise", HEAT:"Doar încălzire", COOL:"Doar răcire", BOTH:"Încălzire și răcire", temperature_filter_enabled:"Netezește temperatura camerei",
     sensor_air:"Senzor temperatură cameră", switch_actuator:"Comutator valvă / actuator", sensor_rh:"Senzor umiditate", sensor_floor:"Senzor temperatură pardoseală", window_switch:"Contact fereastră",
     open_s:"Timp deschidere valvă (s)", close_s:"Timp închidere valvă (s)", zone_min_on_s:"Timp minim pornit (s)", zone_min_off_s:"Timp minim oprit (s)",
@@ -250,6 +250,39 @@ const VALUE_LABELS = {
   ro:{simultaneous:"Simultan", staggered:"Decalat", legacy:"Clasic (proporțional)", observe:"Doar observare", adaptive:"Adaptiv", underfloor:"Pardoseală", radiator:"Radiator", learn:"Învață și aplică", frozen:"Doar corecții validate", off:"Oprit", constant:"Constant", weather_compensated:"Curbă climatică", direct:"Direct", external:"Extern", HEAT:"Doar încălzire", COOL:"Doar răcire", BOTH:"Încălzire și răcire"},
 };
 
+// Live per-zone diagnostics read from each zone's climate attributes: [group, [[attribute path, format]]].
+const ZONE_LIVE = [
+  ["zoneLiveTemperature", [["control_temperature", "temp"], ["temperature_source", "code"], ["t_air", "temp"], ["t_air_raw", "temp"], ["temperature", "temp"], ["zone_mode", "code"]]],
+  ["zoneLiveDemand", [["coordinator_status", "code"], ["coordinator_block_reasons", "list"], ["coordinator_requested_fraction", "pct"], ["coordinator_requested_t_on_s", "s"], ["coordinator_scheduled_t_on_s", "s"], ["coordinator_start_offset_s", "s"], ["coordinator_arbitration_rank", "num"]]],
+  ["zoneLiveValve", [["actuator_commanded_state", "code"], ["actuator_state", "code"], ["actuator_mismatch", "bool"], ["plant_flow_hold_reason", "code"]]],
+  ["zoneLiveProtection", [["window_open", "bool"], ["floor_limit_state", "code"], ["t_floor", "temp"], ["rh", "rh"], ["dew_point", "temp"]]],
+  ["zoneLiveThermal", [["thermal_control.strategy", "code"], ["thermal_control.proposed_fraction", "pct"], ["thermal_control.predicted_temperature", "temp"], ["thermal_control.confidence", "code"], ["thermal_control.reason", "code"]]],
+];
+const ZONE_LIVE_LABELS = {
+  en:{zoneLiveTitle:"Zones", zoneLiveHelp:"Live values reported by each zone thermostat. Status codes are explained in the diagnostics reference.",
+    zoneLiveTemperature:"Temperature", zoneLiveDemand:"Demand and scheduling", zoneLiveValve:"Valve", zoneLiveProtection:"Protection", zoneLiveThermal:"Thermal control",
+    control_temperature:"Control temperature", temperature_source:"Temperature source", t_air:"Room (smoothed)", t_air_raw:"Room (raw)", temperature:"Active setpoint", zone_mode:"Zone mode",
+    coordinator_status:"Scheduling status", coordinator_block_reasons:"Block reasons", coordinator_requested_fraction:"Requested share", coordinator_requested_t_on_s:"Requested on time",
+    coordinator_scheduled_t_on_s:"Scheduled on time", coordinator_start_offset_s:"Start offset", coordinator_arbitration_rank:"Demand rank",
+    actuator_commanded_state:"Commanded", actuator_state:"Reported", actuator_mismatch:"Mismatch", plant_flow_hold_reason:"Held open for",
+    window_open:"Window open", floor_limit_state:"Floor limit", t_floor:"Floor", rh:"Humidity", dew_point:"Dew point",
+    "thermal_control.strategy":"Strategy", "thermal_control.proposed_fraction":"Proposed share", "thermal_control.predicted_temperature":"Predicted room", "thermal_control.confidence":"Model confidence", "thermal_control.reason":"Decision reason",
+    no_demand:"No demand", zone_min_off:"Minimum off time", cycle_capacity:"Cycle full", manual_off:"Zone off", unsupported_mode:"Mode not supported", rh_unavailable:"Humidity unavailable", rh_fault:"Humidity too high", dew_guard_lockout:"Dew-point lockout", floor_heat_max:"Floor heating maximum", floor_cool_min:"Floor cooling minimum", air_sensor_unavailable:"Room sensor unavailable", global_off:"Global mode off", no_flow:"No circuit flow", idle:"Idle", candidate:"Candidate", blocked:"Blocked", waiting:"Waiting to restart", scheduled:"Scheduled", on:"On", unknown:"Unknown", measured:"Own sensor", instance_fallback:"Other zones (fallback)",
+    handover:"Handover", stopping:"Circuit stopping", AUTO:"Auto", OFF:"Off", validated:"Validated", validated_unweighted:"Validated (unweighted)", initial:"Initial",
+    no_floor_sensor:"No floor sensor", no_floor_limits:"No limits set", heat_max_reached:"Heating maximum reached", cool_min_reached:"Cooling minimum reached", below_heat_min:"Below heating minimum", above_cool_max:"Above cooling maximum", ok:"OK"},
+  ro:{zoneLiveTitle:"Zone", zoneLiveHelp:"Valori live raportate de termostatul fiecărei zone. Codurile de stare sunt explicate în referința de diagnostic.",
+    zoneLiveTemperature:"Temperatură", zoneLiveDemand:"Cerere și programare", zoneLiveValve:"Valvă", zoneLiveProtection:"Protecții", zoneLiveThermal:"Control termic",
+    control_temperature:"Temperatură de control", temperature_source:"Sursa temperaturii", t_air:"Cameră (netezită)", t_air_raw:"Cameră (brută)", temperature:"Temperatură dorită activă", zone_mode:"Mod zonă",
+    coordinator_status:"Stare programare", coordinator_block_reasons:"Motive de blocare", coordinator_requested_fraction:"Procent cerut", coordinator_requested_t_on_s:"Timp pornire cerut",
+    coordinator_scheduled_t_on_s:"Timp pornire programat", coordinator_start_offset_s:"Întârziere start", coordinator_arbitration_rank:"Rang cerere",
+    actuator_commanded_state:"Comandat", actuator_state:"Raportat", actuator_mismatch:"Nepotrivire", plant_flow_hold_reason:"Ținută deschisă pentru",
+    window_open:"Fereastră deschisă", floor_limit_state:"Limită pardoseală", t_floor:"Pardoseală", rh:"Umiditate", dew_point:"Punct de rouă",
+    "thermal_control.strategy":"Strategie", "thermal_control.proposed_fraction":"Procent propus", "thermal_control.predicted_temperature":"Cameră estimată", "thermal_control.confidence":"Încredere model", "thermal_control.reason":"Motivul deciziei",
+    no_demand:"Fără cerere", zone_min_off:"Timp minim oprit", cycle_capacity:"Ciclu plin", manual_off:"Zonă oprită", unsupported_mode:"Mod nesuportat", rh_unavailable:"Umiditate indisponibilă", rh_fault:"Umiditate prea mare", dew_guard_lockout:"Blocare punct de rouă", floor_heat_max:"Maxim pardoseală încălzire", floor_cool_min:"Minim pardoseală răcire", air_sensor_unavailable:"Senzor cameră indisponibil", global_off:"Mod global oprit", no_flow:"Fără circulație", idle:"Inactivă", candidate:"Candidată", blocked:"Blocată", waiting:"Așteaptă repornirea", scheduled:"Programată", on:"Pornit", unknown:"Necunoscut", measured:"Senzor propriu", instance_fallback:"Alte zone (rezervă)",
+    handover:"Predare", stopping:"Oprire circuit", AUTO:"Auto", OFF:"Oprit", validated:"Validat", validated_unweighted:"Validat (neponderat)", initial:"Inițial",
+    no_floor_sensor:"Fără senzor pardoseală", no_floor_limits:"Fără limite setate", heat_max_reached:"Maxim încălzire atins", cool_min_reached:"Minim răcire atins", below_heat_min:"Sub minimul de încălzire", above_cool_max:"Peste maximul de răcire", ok:"OK"},
+};
+
 class VirtualClimatePanel extends HTMLElement {
   constructor() {
     super();
@@ -405,11 +438,43 @@ class VirtualClimatePanel extends HTMLElement {
       }).join("")}</div><p class="footnote">${this.t("feedback")}</p>`;
   }
   _diagnosticsView() {
+    const admin = this._hass.user?.is_admin;
     return `<div class="page-heading"><div><p class="eyebrow">${this.t("diagnostics")}</p><h1>${this.t("diagnosticTitle")}</h1><p>${this.t("diagnosticHelp")}</p></div></div>
-      <section class="card"><h2>${this.t("applied")}</h2><p>${this.t("appliedHelp")}</p>${this._snapshot ? `<div class="metrics"><div class="metric"><span>${this.t("strategy")}</span><strong>${this.t(this._snapshot.settings.heating_strategy)}</strong></div><div class="metric"><span>${this.t("heating_supply_target")}</span><strong>${this._snapshot.settings.heating_supply_target} °C</strong></div></div>${this._graph(this._snapshot.settings)}` : `<p>${this.t(this._hass.user?.is_admin ? "loading" : "adminOnly")}</p>`}</section>
+      <h2 class="section-title">${this.t("liveValues")}</h2><p class="hint">${this.t("liveValuesHelp")}</p>
       <section class="card"><h2>${this.t("contributions")}</h2><div class="metrics">${["supply_curve_target", "supply_learned_correction", "supply_probe_adjustment", "supply_boost"].map((key) => this._metric(key, key)).join("")}${this._metric("supply_target", "target")}${this._metric("supply_actual", "actual")}</div></section>
       <section class="card"><div class="metrics">${["supply_learning_status", "plant_state", "coordinator_phase"].map((key) => this._metric(key, key)).join("")}</div></section>
-      ${this._hass.user?.is_admin ? this._savedConfigView() : ""}<p class="footnote">${this.t("feedback")}</p>`;
+      ${this._zoneLiveView()}
+      <h2 class="section-title">${this.t("configuredValues")}</h2><p class="hint">${this.t("configuredValuesHelp")}</p>
+      <section class="card"><h2>${this.t("applied")}</h2><p>${this.t("appliedHelp")}</p>${this._snapshot ? `<div class="metrics"><div class="metric"><span>${this.t("strategy")}</span><strong>${this.t(this._snapshot.settings.heating_strategy)}</strong></div><div class="metric"><span>${this.t("heating_supply_target")}</span><strong>${this._snapshot.settings.heating_supply_target} °C</strong></div></div>${this._graph(this._snapshot.settings)}` : `<p>${this.t(this._hass.user?.is_admin ? "loading" : "adminOnly")}</p>`}</section>
+      ${admin ? this._savedConfigView() : ""}<p class="footnote">${this.t("feedback")}</p>`;
+  }
+  _zl(key) { return ZONE_LIVE_LABELS[this._lang()][key] ?? VALUE_LABELS[this._lang()][key] ?? this.t(key); }
+  _zoneLiveView() {
+    const climates = this._entry().entities.filter((entity) => entity.entity_id.startsWith("climate."));
+    if (!climates.length) return "";
+    return `<h3 class="subsection-title">${this._zl("zoneLiveTitle")}</h3><p class="hint">${this._zl("zoneLiveHelp")}</p><div class="zone-live-grid">${climates.map(({entity_id: id}) => {
+      const state = this._hass.states[id];
+      return `<section class="card zone-live"><h3>${escapeHTML(state?.attributes.friendly_name || id)} <span class="badge" data-zone-live="${id}|hvac_action|code"></span></h3>
+        ${ZONE_LIVE.map(([group, rows]) => `<h4>${this._zl(group)}</h4><dl>${rows.map(([path, kind]) => `<div data-zone-live-row="${id}|${path}"><dt>${this._zl(path)}</dt><dd data-zone-live="${id}|${path}|${kind}"></dd></div>`).join("")}</dl>`).join("")}</section>`;
+    }).join("")}</div>`;
+  }
+  _zoneAttr(id, path) {
+    const state = this._hass.states[id];
+    if (!state) return undefined;
+    if (path === "hvac_action") return state.attributes.hvac_action ?? state.state;
+    return path.split(".").reduce((value, key) => value?.[key], state.attributes);
+  }
+  _zoneLiveValue(value, kind) {
+    if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return "—";
+    const n = Number(value);
+    if (kind === "temp") return Number.isFinite(n) ? `${n.toFixed(2)} °C` : String(value);
+    if (kind === "pct") return Number.isFinite(n) ? `${Math.round(n * 100)} %` : String(value);
+    if (kind === "rh") return Number.isFinite(n) ? `${Math.round(n)} %` : String(value);
+    if (kind === "s") return Number.isFinite(n) ? `${Math.round(n)} s` : String(value);
+    if (kind === "bool") return value ? this.t("yes") : this.t("no");
+    if (kind === "list") return [].concat(value).map((item) => this._zl(item)).join(", ");
+    if (kind === "code") return this._zl(String(value));
+    return String(value);
   }
   _format(value) {
     if (value === null || value === undefined || value === "") return "—";
@@ -419,12 +484,23 @@ class VirtualClimatePanel extends HTMLElement {
     return VALUE_LABELS[this._lang()][value] ?? String(value);
   }
   _lang() { return this._hass?.language?.startsWith("ro") ? "ro" : "en"; }
-  _label(scope, key) {
+  _info(scope, key) {
     const info = FIELD_INFO[key]?.[this._lang()];
-    if (!info) return `<code>${escapeHTML(key)}</code>`;
+    if (!info) return null;
     const id = `info-${scope}-${key}`.replace(/[^a-zA-Z0-9_-]/g, "_");
-    return `<span class="field-label">${escapeHTML(info[0])}<button type="button" class="info" popovertarget="${id}" aria-label="${escapeHTML(this.t("moreInfo"))}: ${escapeHTML(info[0])}">i</button></span>
-      <div popover id="${id}" class="info-pop"><strong>${escapeHTML(info[0])}</strong><p>${escapeHTML(info[1])}</p><code>${escapeHTML(key)}</code></div>`;
+    return {
+      label:`<span class="field-label">${escapeHTML(info[0])}<button type="button" class="info" popovertarget="${id}" aria-label="${escapeHTML(this.t("moreInfo"))}: ${escapeHTML(info[0])}">i</button></span>`,
+      popover:`<div popover id="${id}" class="info-pop"><strong>${escapeHTML(info[0])}</strong><p>${escapeHTML(info[1])}</p><code>${escapeHTML(key)}</code></div>`,
+    };
+  }
+  _label(scope, key) {
+    const info = this._info(scope, key);
+    return info ? `${info.label}\n      ${info.popover}` : `<code>${escapeHTML(key)}</code>`;
+  }
+  // Editor label with the info button; the popover stays outside <label> so clicks in it do not reach the input.
+  _editorLabel(key) {
+    const info = this._info("edit", key);
+    return info ? [info.label, info.popover] : [escapeHTML(this.t(key)), ""];
   }
   _rows(object, scope = "global") {
     return Object.entries(object).filter(([, value]) => value !== null && value !== undefined && value !== "")
@@ -559,11 +635,13 @@ class VirtualClimatePanel extends HTMLElement {
   }
   _zoneField(key, type, extra = "") {
     const value = this._zoneDraft[key];
-    return `<label>${this.t(key)}<input data-zone-field="${key}" type="${type}" ${extra} value="${escapeHTML(value ?? "")}"></label>`;
+    const [label, popover] = this._editorLabel(key);
+    return `<label>${label}<input data-zone-field="${key}" type="${type}" ${extra} value="${escapeHTML(value ?? "")}"></label>${popover}`;
   }
   _zoneEntity(key, domains, required = false) {
     const options = Object.values(this._hass.states).filter((state) => domains.includes(state.entity_id.split(".")[0]));
-    return `<label>${this.t(key)}<input data-zone-field="${key}" type="text" list="zone-entities-${key}" ${required ? "required" : ""} placeholder="${domains.join(" / ")}" value="${escapeHTML(this._zoneDraft[key] ?? "")}"><datalist id="zone-entities-${key}">${options.map((state) => `<option value="${escapeHTML(state.entity_id)}">${escapeHTML(state.attributes.friendly_name)}</option>`).join("")}</datalist></label>`;
+    const [label, popover] = this._editorLabel(key);
+    return `<label>${label}<input data-zone-field="${key}" type="text" list="zone-entities-${key}" ${required ? "required" : ""} placeholder="${domains.join(" / ")}" value="${escapeHTML(this._zoneDraft[key] ?? "")}"><datalist id="zone-entities-${key}">${options.map((state) => `<option value="${escapeHTML(state.entity_id)}">${escapeHTML(state.attributes.friendly_name)}</option>`).join("")}</datalist></label>${popover}`;
   }
   _zonesView() {
     if (!this._hass.user?.is_admin) return `<p>${this.t("editOnly")}</p>`;
@@ -571,12 +649,14 @@ class VirtualClimatePanel extends HTMLElement {
     if (!this._zoneDraft) return `<p>${this.t("noChanges")}</p>`;
     const d = this._zoneDraft;
     const floor = (key) => this._zoneField(key, "number", `min="10" max="40" step="0.5"`);
+    const [modeLabel, modeInfo] = this._editorLabel("support_mode");
+    const [filterLabel, filterInfo] = this._editorLabel("temperature_filter_enabled");
     return `<div class="page-heading"><div><p class="eyebrow">${this.t("settings")}</p><h1>${this.t("zoneEditor")}</h1><p>${this.t("zoneHelp")}</p></div><span id="dirty" class="badge" ${!this._dirty() ? "hidden" : ""}>${this.t("unsaved")}</span></div>
       <label class="zone-picker">${this.t("zone")}<select id="zone-picker" ${this._busy ? "disabled" : ""}>${this._config.zones.map((zone) => `<option value="${escapeHTML(zone.id)}" ${zone.id === this._zoneId ? "selected" : ""}>${escapeHTML(zone.settings.name || zone.id)} (${escapeHTML(zone.id)})</option>`).join("")}</select></label>
       <form id="zone-form"><fieldset ${this._busy ? "disabled" : ""}><div class="settings-grid"><div>
       <section class="card"><h2>${this.t("zone")}</h2>${this._zoneField("name", "text", `required maxlength="64"`)}
-      <label>${this.t("support_mode")}<select data-zone-field="support_mode">${["BOTH", "HEAT", "COOL"].map((mode) => `<option value="${mode}" ${d.support_mode === mode ? "selected" : ""}>${this.t(mode)}</option>`).join("")}</select></label>
-      <label class="check"><input type="checkbox" data-zone-field="temperature_filter_enabled" ${d.temperature_filter_enabled ? "checked" : ""}>${this.t("temperature_filter_enabled")}</label></section>
+      <label>${modeLabel}<select data-zone-field="support_mode">${["BOTH", "HEAT", "COOL"].map((mode) => `<option value="${mode}" ${d.support_mode === mode ? "selected" : ""}>${this.t(mode)}</option>`).join("")}</select></label>${modeInfo}
+      <label class="check"><input type="checkbox" data-zone-field="temperature_filter_enabled" ${d.temperature_filter_enabled ? "checked" : ""}>${filterLabel}</label>${filterInfo}</section>
       <section class="card"><h2>${this.t("zoneSensors")}</h2>${this._zoneEntity("sensor_air", ["sensor"], true)}${this._zoneEntity("switch_actuator", ["switch", "group"], true)}
       ${this._zoneEntity("sensor_rh", ["sensor"])}<p class="hint">${this.t("rhHelp")}</p>${this._zoneEntity("sensor_floor", ["sensor"])}${this._zoneEntity("window_switch", ["binary_sensor"])}</section>
       </div><div>
@@ -644,6 +724,15 @@ class VirtualClimatePanel extends HTMLElement {
       const state = this._hass.states[element.dataset.current];
       element.textContent = `${state?.attributes.current_temperature ?? "—"} ${state?.attributes.temperature_unit || this._hass.config.unit_system.temperature}`;
     });
+    this.shadowRoot.querySelectorAll("[data-zone-live]").forEach((element) => {
+      const [id, path, kind] = element.dataset.zoneLive.split("|");
+      const value = this._zoneAttr(id, path);
+      element.textContent = this._hass.states[id] ? this._zoneLiveValue(value, kind) : this.t("unavailable");
+      // Model-only rows (thermal control in legacy mode) are hidden when the attribute is absent.
+      const row = element.closest("[data-zone-live-row]");
+      if (row) row.hidden = path.startsWith("thermal_control.") && value === undefined;
+      element.classList.toggle("warn", kind === "bool" && value === true && path === "actuator_mismatch");
+    });
     this.shadowRoot.querySelectorAll("[data-zone-status]").forEach((element) => {
       const state = this._hass.states[element.dataset.zoneStatus];
       element.textContent = state ? [state.attributes.hvac_action, state.attributes.coordinator_status, ...(state.attributes.coordinator_block_reasons || [])].filter(Boolean).join(" · ") : this.t("unavailable");
@@ -663,6 +752,7 @@ const STYLES = `
   main{max-width:1320px;margin:auto;padding:32px}.page-heading{display:flex;justify-content:space-between;align-items:center;margin:4px 0 26px;gap:16px}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:700;color:var(--accent);margin:0 0 8px}h1{font-size:28px;line-height:1.25;letter-spacing:-.6px;margin:0 0 10px;font-weight:600}h2{font-size:18px;margin:0 0 18px;font-weight:600}h3{font-size:16px;margin:0 0 20px}p{line-height:1.6;margin:8px 0 18px;color:var(--secondary-text-color,#63717b)}.card{background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#e5e7eb);border-radius:14px;padding:24px;margin-bottom:20px}.metrics{display:flex;flex-wrap:wrap;gap:24px 40px}.metric{display:flex;flex-direction:column;gap:10px;min-width:130px}.metric span{font-size:12px;color:var(--secondary-text-color,#63717b)}.metric strong{font-size:21px;font-weight:500}.zone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}.zone{margin:0}.room-reading{display:flex;align-items:baseline;gap:12px;margin-bottom:24px}.room-reading strong{font-size:30px}.room-reading span{font-size:11px;color:var(--secondary-text-color,#63717b)}.section-title{margin:30px 0 18px}.zone-status{font-size:12px;margin:12px 0 0}.settings-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:24px;align-items:start}aside{position:sticky;top:20px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fields label{min-width:0}label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500;margin-bottom:18px}input,select{font:inherit;color:inherit;background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#cbd1d6);border-radius:8px;padding:12px;min-width:0;width:100%;min-height:44px}input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}input:invalid{border-color:var(--error-color,#db4437)}.check{display:flex;flex-direction:row;align-items:center;gap:10px}.check input{width:18px;min-height:18px}fieldset{border:0;padding:0;margin:0;min-width:0}.hint,.footnote{font-size:12px;color:var(--secondary-text-color,#63717b)}.hint{margin:0 0 20px}.footnote{margin:24px 0}.badge{font-size:12px;background:var(--secondary-background-color,#eef2f5);padding:8px 12px;border-radius:30px;white-space:nowrap}[hidden]{display:none!important}button{font:inherit;font-weight:500;padding:12px 18px;border:1px solid var(--divider-color,#cbd1d6);border-radius:8px;cursor:pointer;background:var(--card-background-color,#fff);color:inherit;min-height:44px}button.primary{background:var(--accent);border-color:var(--accent);color:var(--text-primary-color,#fff)}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;justify-content:flex-end;gap:12px;padding:8px 0 20px}.alert{padding:16px;border-radius:8px;background:var(--secondary-background-color,#eef2f5);line-height:1.6;margin-bottom:20px}.alert.error{border-left:4px solid var(--error-color,#db4437)}.alert.success{border-left:4px solid var(--success-color,#43a047)}.alert button{margin-left:12px}.review-card{border:2px solid var(--accent)}.table-scroll{overflow:auto;margin-bottom:20px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}td,th{padding:10px 8px;border-bottom:1px solid var(--divider-color,#e5e7eb);max-width:260px;overflow-wrap:anywhere}th{color:var(--secondary-text-color,#63717b);font-weight:500}td input{max-width:120px}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--secondary-text-color,#63717b);font-size:11px}svg path{fill:none;stroke-width:3}.gridline{stroke:var(--divider-color,#e5e7eb)}.saved-curve{stroke:var(--secondary-text-color,#63717b);stroke-dasharray:6 5}.draft-curve{stroke:var(--accent)}svg circle{fill:var(--card-background-color,#fff);stroke:var(--accent);stroke-width:2}details{border-top:1px solid var(--divider-color,#e5e7eb);padding:12px 0}summary{cursor:pointer;font-weight:500;padding:4px 0}details table{margin-top:12px}code{font-size:12px}.zone-picker{max-width:420px}.legend{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--secondary-text-color,#63717b)}.saved-line,.draft-line{width:25px;border-top:3px solid var(--accent)}.saved-line{border-top:3px dashed var(--secondary-text-color,#63717b)}.draft-line{margin-left:18px}
   @media(max-width:850px){main{padding:20px}.settings-grid{grid-template-columns:1fr}aside{position:static;grid-row:1}.preview-card{padding:18px}.zone-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}header,nav{padding-left:16px;padding-right:16px}.page-heading{align-items:flex-start}h1{font-size:24px}.badge{white-space:normal}.instance{font-size:0}.instance select{font-size:14px;min-width:130px;max-width:210px}}
   @media(max-width:480px){header{gap:8px}header b{font-size:17px}main{padding:16px}.card{padding:18px}.fields{grid-template-columns:1fr;gap:0}.metrics{gap:22px}.metric{min-width:110px}.metric strong{font-size:18px}nav{gap:0}nav button{padding:16px 12px}.actions{flex-direction:column}.instance select{max-width:150px}.page-heading{display:block}.badge{display:inline-block;margin-top:10px}}
+.subsection-title{margin:28px 0 4px}.zone-live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}.zone-live{margin:0}.zone-live h3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.zone-live h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--secondary-text-color,#63717b);margin:16px 0 6px}.zone-live dl{margin:0}.zone-live dl>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--divider-color,#eef0f2)}.zone-live dt{color:var(--secondary-text-color,#63717b);font-size:13px}.zone-live dd{margin:0;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.zone-live dd.warn{color:var(--error-color,#db4437)}
 .field-label{display:inline-flex;align-items:center;gap:6px}button.info{flex:none;width:20px;height:20px;min-width:20px;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid var(--secondary-text-color);background:none;color:var(--secondary-text-color);font:italic 600 11px/1 serif;cursor:pointer}button.info:hover,button.info:focus-visible{color:var(--primary-color);border-color:var(--primary-color)}.info-pop{margin:auto;max-width:min(440px,90vw);padding:16px 18px;border:1px solid var(--divider-color);border-radius:12px;background:var(--card-background-color,#fff);color:var(--primary-text-color);box-shadow:0 8px 28px rgba(0,0,0,.25);line-height:1.45}.info-pop::backdrop{background:rgba(0,0,0,.15)}.info-pop p{margin:8px 0}.info-pop code{color:var(--secondary-text-color);font-size:12px}
 `;
 
