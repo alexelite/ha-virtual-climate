@@ -17,7 +17,9 @@ only. The constant heating target is also the fallback when outdoor data becomes
 invalid during weather compensation. Existing configurations retain constant
 targets until weather compensation is explicitly selected.
 
-Weather compensation requires an outdoor sensor. Supply and return sensors are
+Weather compensation requires an outdoor sensor. With constant heating the
+outdoor sensor is optional: its reading appears in diagnostics and is used as
+soon as weather compensation is selected. Supply and return sensors are
 optional and enable additional monitoring. The curve can be calculated without
 a commanded source; curve learning, boost, and active response monitoring require
 an operating-request context controlled by Virtual Climate.
